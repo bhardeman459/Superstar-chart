@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Day Superstar Chart</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #4FC3F7;
+    --sun: #FFD54F;
+    --grass: #81C784;
+    --cloud: #FAFAFA;
+    --star-gold: #FFB300;
+    --star-silver: #90CAF9;
+    --good: #66BB6A;
+    --bad: #EF5350;
+    --neutral: #B0BEC5;
+    --bg: #E3F2FD;
+    --card: #FFFFFF;
+    --ink: #263238;
+    --soft: #607D8B;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 20% 10%, #fff9c4 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, #b3e5fc 0%, transparent 40%);
+    min-height: 100vh;
+    color: var(--ink);
+    padding: 12px 16px;
+  }
+
+  @media print {
+    body { background: white; padding: 10px; }
+    .no-print { display: none !important; }
+    .week-card { break-inside: avoid; box-shadow: none; border: 2px solid #ddd; }
+    button { display: none; }
+  }
+
+  header { text-align: center; padding: 20px 10px 10px; }
+
+  .header-stars { display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; }
+
+  .deco-star { font-size: 1.4rem; animation: twinkle 2s ease-in-out infinite; }
+  .deco-star:nth-child(2) { animation-delay: 0.4s; }
+  .deco-star:nth-child(3) { animation-delay: 0.8s; }
+  .deco-star:nth-child(4) { animation-delay: 1.2s; }
+  .deco-star:nth-child(5) { animation-delay: 1.6s; }
+
+  @keyframes twinkle {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.7; }
+  }
+
+  h1 {
+    font-family: 'Baloo 2', cursive;
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: #1565C0;
+    text-shadow: 3px 3px 0 #bbdefb, 0 0 20px rgba(21,101,192,0.15);
+    line-height: 1.1;
+  }
+
+  .subtitle { font-size: 1rem; color: var(--soft); font-weight: 700; letter-spacing: 0.04em; margin-top: 4px; }
+
+  .scoreboard { display: flex; justify-content: center; gap: 16px; margin: 20px auto; max-width: 600px; flex-wrap: wrap; }
+
+  .score-box {
+    background: white; border-radius: 20px; padding: 14px 24px; text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1); min-width: 120px;
+    border-top: 5px solid var(--neutral); transition: transform 0.2s;
+  }
+  .score-box:hover { transform: translateY(-2px); }
+  .score-box.good-box { border-top-color: var(--good); }
+  .score-box.total-box { border-top-color: var(--star-gold); }
+  .score-box.streak-box { border-top-color: #AB47BC; }
+
+  .score-num { font-family: 'Baloo 2', cursive; font-size: 2.4rem; font-weight: 800; line-height: 1; }
+  .good-box .score-num { color: var(--good); }
+  .total-box .score-num { color: var(--star-gold); }
+  .streak-box .score-num { color: #AB47BC; }
+  .score-label { font-size: 0.75rem; font-weight: 700; color: var(--soft); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+
+  .reward-section { max-width: 640px; margin: 0 auto 24px; background: white; border-radius: 20px; padding: 16px 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .reward-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .reward-title { font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 700; color: #F57F17; }
+  .reward-goal-display { font-size: 0.8rem; color: var(--soft); font-weight: 700; }
+  .star-track { display: flex; flex-wrap: wrap; gap: 6px; }
+  .track-star { font-size: 1.6rem; transition: transform 0.3s, filter 0.3s; }
+  .track-star.earned { filter: none; transform: scale(1.1); }
+  .track-star.empty { filter: grayscale(1) opacity(0.35); }
+
+  .goal-setter { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .goal-setter label { font-size: 0.8rem; font-weight: 700; color: var(--soft); }
+  .goal-setter input {
+    width: 60px; padding: 4px 8px; border: 2px solid #e0e0e0; border-radius: 8px;
+    font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem; text-align: center;
+  }
+  .goal-setter input:focus { outline: none; border-color: var(--star-gold); }
+
+  .weeks-container { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+  .week-card { background: white; border-radius: 24px; padding: 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.09); border-left: 6px solid var(--sky); }
+  .week-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .week-label { font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 700; color: #1565C0; }
+  .week-tally { font-size: 0.8rem; font-weight: 700; color: var(--soft); background: #f5f5f5; padding: 4px 12px; border-radius: 20px; }
+
+  .days-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .day-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+  .day-name { font-size: 0.68rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; color: var(--soft); white-space: nowrap; }
+  .day-btn-group { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+
+  .day-btn {
+    width: 100%; padding: 7px 2px; border: none; border-radius: 10px; cursor: pointer;
+    font-size: 0.62rem; font-weight: 800;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex; align-items: center; justify-content: center;
+    background: #f0f4f8; color: #90A4AE;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.07); border: 2px solid transparent;
+  }
+  .day-btn .btn-icon { font-size: 1.35rem; }
+  .day-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.13); }
+  .day-btn:active { transform: scale(0.96); }
+  .day-btn.selected-good { background: linear-gradient(135deg, #a5d6a7, #66bb6a); color: white; border-color: #43a047; box-shadow: 0 3px 8px rgba(102,187,106,0.4); }
+  .day-btn.selected-bad { background: linear-gradient(135deg, #ef9a9a, #ef5350); color: white; border-color: #e53935; box-shadow: 0 3px 8px rgba(239,83,80,0.35); }
+  .day-btn.selected-skip { background: linear-gradient(135deg, #eeeeee, #bdbdbd); color: #616161; border-color: #9e9e9e; }
+
+  .day-note {
+    width: 100%; font-family: 'Nunito', sans-serif; font-size: 0.65rem;
+    border: 2px solid #e0e0e0; border-radius: 8px; padding: 4px 5px;
+    resize: none; color: var(--ink); min-height: 40px; transition: border-color 0.2s;
+  }
+  .day-note:focus { outline: none; border-color: var(--sky); }
+  .day-note::placeholder { color: #ccc; }
+  .note-label { font-size: 0.58rem; font-weight: 700; color: #B0BEC5; text-transform: uppercase; letter-spacing: 0.04em; align-self: flex-start; }
+
+  .controls { display: flex; justify-content: center; gap: 10px; margin: 24px auto; flex-wrap: wrap; max-width: 640px; }
+  .ctrl-btn { padding: 10px 22px; border: none; border-radius: 30px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.9rem; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+  .ctrl-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 16px rgba(0,0,0,0.15); }
+  .btn-add { background: #1565C0; color: white; }
+  .btn-print { background: #F57F17; color: white; }
+  .btn-reset { background: #f5f5f5; color: #607D8B; }
+
+  .celebration { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; }
+  .celebration.show { display: flex; }
+  .cel-box { background: white; border-radius: 30px; padding: 40px 50px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1); max-width: 360px; }
+  @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .cel-emoji { font-size: 4rem; margin-bottom: 10px; }
+  .cel-title { font-family: 'Baloo 2', cursive; font-size: 2rem; font-weight: 800; color: #F57F17; margin-bottom: 6px; }
+  .cel-msg { font-size: 1rem; color: var(--soft); margin-bottom: 20px; }
+  .cel-close { background: #1565C0; color: white; border: none; padding: 10px 30px; border-radius: 30px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1rem; cursor: pointer; }
+
+  .emoji-key { display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap; margin: 0 auto 18px; max-width: 640px; background: white; border-radius: 16px; padding: 10px 20px; box-shadow: 0 3px 12px rgba(0,0,0,0.07); }
+  .key-title { font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; color: #B0BEC5; margin-right: 4px; }
+  .key-item { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; font-weight: 700; color: var(--soft); }
+  .key-emoji { font-size: 1.1rem; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+  .key-emoji.ke-good { background: linear-gradient(135deg, #a5d6a7, #66bb6a); }
+  .key-emoji.ke-bad  { background: linear-gradient(135deg, #ef9a9a, #ef5350); }
+  .key-emoji.ke-skip { background: linear-gradient(135deg, #eeeeee, #bdbdbd); }
+
+  footer { text-align: center; margin-top: 30px; font-size: 0.75rem; color: #B0BEC5; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-stars">
+    <span class="deco-star">⭐</span><span class="deco-star">🌟</span><span class="deco-star">⭐</span><span class="deco-star">🌟</span><span class="deco-star">⭐</span>
+  </div>
+  <h1>🎒 School Day Superstar!</h1>
+  <div class="subtitle">Daily behavior tracker • Mark each school day</div>
+</header>
+
+<div class="scoreboard">
+  <div class="score-box good-box"><div class="score-num" id="totalGood">0</div><div class="score-label">⭐ Great Days</div></div>
+  <div class="score-box total-box"><div class="score-num" id="totalDays">0</div><div class="score-label">📅 Days Logged</div></div>
+  <div class="score-box streak-box"><div class="score-num" id="currentStreak">0</div><div class="score-label">🔥 Star Streak</div></div>
+</div>
+
+<div class="reward-section no-print">
+  <div class="reward-header">
+    <div class="reward-title">🏆 Reward Progress</div>
+    <div class="reward-goal-display" id="goalDisplay">0 / 10 stars earned</div>
+  </div>
+  <div class="star-track" id="starTrack"></div>
+  <div class="goal-setter">
+    <label for="goalInput">Stars needed for reward:</label>
+    <input type="number" id="goalInput" value="10" min="1" max="50">
+  </div>
+</div>
+
+<div class="emoji-key">
+  <span class="key-title">🗝️ Key:</span>
+  <div class="key-item"><div class="key-emoji ke-good">⭐</div> Great Report</div>
+  <div class="key-item"><div class="key-emoji ke-bad">😬</div> Needs Work</div>
+  <div class="key-item"><div class="key-emoji ke-skip">🏠</div> No School</div>
+</div>
+
+<div class="weeks-container" id="weeksContainer"></div>
+
+<div class="controls no-print">
+  <button class="ctrl-btn btn-add" onclick="addWeek()">➕ Add Week</button>
+  <button class="ctrl-btn btn-print" onclick="window.print()">🖨️ Print Chart</button>
+  <button class="ctrl-btn btn-reset" onclick="confirmReset()">🔄 Reset All</button>
+</div>
+
+<div class="celebration" id="celebration">
+  <div class="cel-box">
+    <div class="cel-emoji">🎉</div>
+    <div class="cel-title">YOU DID IT!</div>
+    <div class="cel-msg" id="celMsg">Amazing job earning your reward! Time to celebrate! 🌟</div>
+    <button class="cel-close" onclick="closeCelebration()">Woohoo! 🎊</button>
+  </div>
+</div>
+
+<footer>Made with ❤️ for your little superstar</footer>
+
+<script>
+  const DAYS = ['Mon','Tue','Wed','Thu','Fri'];
+  const DAYS_FULL = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+  let state = { weeks: [], goal: 10, celebrated: false };
+
+  function loadState() {
+    const saved = localStorage.getItem('superstar-tracker');
+    if (saved) { try { state = JSON.parse(saved); } catch(e) {} }
+    if (state.weeks.length === 0) addWeek(false);
+  }
+
+  function saveState() { localStorage.setItem('superstar-tracker', JSON.stringify(state)); }
+
+  function addWeek(save = true) {
+    state.weeks.push({ days: DAYS.map(() => ({ status: null, note: '' })) });
+    if (save) saveState();
+    render();
+  }
+
+  function setDay(weekIdx, dayIdx, status) {
+    const day = state.weeks[weekIdx].days[dayIdx];
+    day.status = day.status === status ? null : status;
+    saveState(); render(); checkCelebration();
+  }
+
+  function setNote(weekIdx, dayIdx, val) { state.weeks[weekIdx].days[dayIdx].note = val; saveState(); }
+
+  function getTotals() {
+    let good = 0, total = 0;
+    state.weeks.forEach(w => w.days.forEach(d => { if (d.status === 'good') { good++; total++; } else if (d.status === 'bad') total++; }));
+    return { good, total };
+  }
+
+  function getStreak() {
+    let streak = 0;
+    const allDays = [];
+    state.weeks.forEach(w => w.days.forEach(d => allDays.push(d)));
+    for (let i = allDays.length - 1; i >= 0; i--) {
+      if (allDays[i].status === 'good') streak++;
+      else if (allDays[i].status === 'bad') break;
+      else if (allDays[i].status === null && streak === 0) continue;
+      else break;
+    }
+    return streak;
+  }
+
+  function checkCelebration() {
+    const { good } = getTotals();
+    const goal = parseInt(document.getElementById('goalInput').value) || state.goal;
+    if (good >= goal && !state.celebrated) {
+      state.celebrated = true; saveState();
+      document.getElementById('celMsg').textContent = `Wow! ${good} great days earned — time for that special reward! 🌟`;
+      document.getElementById('celebration').classList.add('show');
+    }
+  }
+
+  function closeCelebration() { document.getElementById('celebration').classList.remove('show'); }
+
+  function confirmReset() {
+    if (confirm('Reset the entire chart? This cannot be undone.')) {
+      state = { weeks: [], goal: parseInt(document.getElementById('goalInput').value) || 10, celebrated: false };
+      addWeek(false); saveState(); render();
+    }
+  }
+
+  function render() {
+    const container = document.getElementById('weeksContainer');
+    container.innerHTML = '';
+    state.weeks.forEach((week, wi) => {
+      const goodInWeek = week.days.filter(d => d.status === 'good').length;
+      const loggedInWeek = week.days.filter(d => d.status !== null).length;
+      const card = document.createElement('div');
+      card.className = 'week-card';
+      let daysHTML = '';
+      DAYS.forEach((day, di) => {
+        const d = week.days[di];
+        const gClass = d.status === 'good' ? 'selected-good' : '';
+        const bClass = d.status === 'bad' ? 'selected-bad' : '';
+        const sClass = d.status === 'skip' ? 'selected-skip' : '';
+        daysHTML += `
+          <div class="day-cell">
+            <div class="day-name">${DAYS_FULL[di]}</div>
+            <div class="day-btn-group">
+              <button class="day-btn ${gClass}" onclick="setDay(${wi},${di},'good')" title="Great day!"><span class="btn-icon">⭐</span></button>
+              <button class="day-btn ${bClass}" onclick="setDay(${wi},${di},'bad')" title="Needs work"><span class="btn-icon">😬</span></button>
+              <button class="day-btn ${sClass}" onclick="setDay(${wi},${di},'skip')" title="No school"><span class="btn-icon">🏠</span></button>
+            </div>
+            <div class="note-label">📝 Parent note</div>
+            <textarea class="day-note" placeholder="What did we hear today?" rows="2" onchange="setNote(${wi},${di},this.value)">${d.note || ''}</textarea>
+          </div>`;
+      });
+      card.innerHTML = `
+        <div class="week-header">
+          <div class="week-label">📅 Week ${wi + 1}</div>
+          <div class="week-tally">⭐ ${goodInWeek} great ${loggedInWeek > 0 ? '/ ' + loggedInWeek + ' logged' : ''}</div>
+        </div>
+        <div class="days-row">${daysHTML}</div>`;
+      container.appendChild(card);
+    });
+    const { good, total } = getTotals();
+    document.getElementById('totalGood').textContent = good;
+    document.getElementById('totalDays').textContent = total;
+    document.getElementById('currentStreak').textContent = getStreak();
+    const goal = parseInt(document.getElementById('goalInput')?.value) || state.goal;
+    const track = document.getElementById('starTrack');
+    track.innerHTML = '';
+    for (let i = 0; i < goal; i++) {
+      const s = document.createElement('span');
+      s.className = 'track-star ' + (i < good ? 'earned' : 'empty');
+      s.textContent = '⭐';
+      track.appendChild(s);
+    }
+    document.getElementById('goalDisplay').textContent = `${good} / ${goal} stars earned`;
+  }
+
+  document.getElementById('goalInput').addEventListener('input', function() {
+    state.goal = parseInt(this.value) || 10;
+    state.celebrated = false;
+    saveState(); render();
+  });
+
+  loadState();
+  render();
+</script>
+</body>
+</html>
